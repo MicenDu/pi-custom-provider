@@ -19,7 +19,7 @@ The commands are the same in PowerShell, Windows Terminal, Bash, and other shell
 ### From GitHub
 
 ```sh
-pi install https://github.com/<owner>/pi-custom-provider
+pi install https://github.com/MicenDu/pi-custom-provider
 ```
 
 ### From npm

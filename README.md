@@ -24,10 +24,8 @@ pi install https://github.com/MicenDu/pi-custom-provider
 
 ### From npm
 
-After the package is published under your scope:
-
 ```sh
-pi install npm:@<scope>/pi-custom-provider
+pi install npm:@micendu/pi-custom-provider
 ```
 
 ### Local development

@@ -1,5 +1,5 @@
 {
-  "name": "@scope/pi-custom-provider",
+  "name": "@micendu/pi-custom-provider",
   "version": "0.1.0",
   "description": "Interactive custom API provider management for Pi",
   "type": "module",

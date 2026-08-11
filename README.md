@@ -4,13 +4,24 @@ A standalone Pi extension for interactively adding and managing OpenAI- and Anth
 
 ## Requirements
 
-- Pi 0.84.1 or newer
-- Node.js 20 or newer
+- Pi 0.84.1 or newer (latest stable recommended — secret masking requires Pi's interactive TUI)
+- Node.js 22 or newer (Node 22 LTS is supported until 2027-04-30; Node 24+ is recommended)
 - A provider implementing one of these native Pi protocols:
   - OpenAI Chat Completions (`openai-completions`)
   - OpenAI Responses (`openai-responses`)
   - Anthropic Messages (`anthropic-messages`)
 - A standard authenticated `GET <base-url>/models` endpoint
+
+## Compatibility
+
+| Runtime | Status |
+|---------|--------|
+| Node 22.x | ✅ Supported (Maintenance LTS, EOL 2027-04) — minimum version |
+| Node 24.x | ✅ Supported (Active LTS, recommended) |
+| Node 26.x | ✅ Supported (Current) |
+| Node 20.x and below | ❌ Not supported |
+
+Verified on Windows and Linux. The masked API-key field requires Pi's **interactive TUI**. In non-interactive terminals (pipes, CI, IDE terminals, `pi -p` print mode), the extension falls back to a visible input and warns you; for fully scripted/CI use, set the `PI_CUSTOM_PROVIDER_KEY` environment variable (or the per-provider `PI_CUSTOM_PROVIDER_KEY_<NAME>`, for example `PI_CUSTOM_PROVIDER_KEY_EXAMPLE_AI`) to skip the prompt entirely.
 
 ## Install
 
@@ -54,7 +65,7 @@ Restart Pi after the first installation so the extension is loaded.
 /custom-provider remove [provider]
 ```
 
-`provider` can be the generated provider ID, such as `custom-example-ai-chat`, or an unambiguous logical provider name. If it is omitted, the extension opens a selector.
+`provider` can be the generated provider ID, such as `custom-example-ai-chat`, or an unambiguous logical provider name. If it is omitted, the extension opens a selector. Tab completion suggests the subcommand after `/custom-provider ` and the configured provider IDs after `refresh`/`edit`/`remove`. Running `/custom-provider` with no argument opens a subcommand picker.
 
 ### Add
 
@@ -69,7 +80,7 @@ The wizard asks for:
 1. Provider name
 2. Native protocol
 3. Base URL
-4. API Key, entered in a masked field
+4. API Key, entered in a masked field (or via `PI_CUSTOM_PROVIDER_KEY` in non-interactive mode)
 5. Whether to save all discovered models or select individual models
 
 The extension fetches models with a 15-second timeout. Anthropic model pagination is followed using `after_id`; duplicate model IDs are removed. Plain HTTP endpoints require explicit confirmation.
@@ -86,7 +97,18 @@ Refresh discovers newly available models and keeps every locally configured mode
 
 ### Edit
 
-Edit changes the endpoint and/or API key for an existing protocol binding, rediscovers models, and lets you save all or select models. A logical provider can have separate Chat Completions, Responses, and Anthropic bindings.
+Edit opens a field-level menu instead of re-running the full add wizard:
+
+```text
+Edit models       ← re-fetches models and reopens the multi-select (default)
+Edit base URL     ← change the endpoint only
+Update API key    ← change the credential only
+Change protocol   ← move the provider to another native protocol
+Rename provider   ← change the display name
+Done
+```
+
+Each entry is saved and applied independently, and you can edit several fields in one session. `Edit models` reuses the saved URL and API key without asking for them again, and pre-selects the currently configured models. If the stored key no longer works, you get an error and stay in the menu. Changing the protocol or name creates a new provider binding and removes the old one. A logical provider can have separate Chat Completions, Responses, and Anthropic bindings.
 
 ### Remove
 
@@ -127,6 +149,6 @@ No shell command is used by the extension at runtime. File and network operation
 
 - Only Pi's three listed native protocols are supported. The extension does not proxy, translate protocols, parse custom streams, guess capabilities, implement OAuth, or provide failover/load balancing.
 - Model capabilities and costs are initialized conservatively because standard `/models` responses usually do not provide Pi's full model metadata. Adjust those fields in `models.json` when required.
-- Secret masking is available in interactive TUI mode. Non-interactive print/JSON mode cannot run the setup wizard.
+- The masked API-key field requires Pi's interactive TUI. In non-interactive mode the key is entered visibly with a warning, or you can set `PI_CUSTOM_PROVIDER_KEY` (or `PI_CUSTOM_PROVIDER_KEY_<NAME>`) to skip the prompt.
 - Immediate `/model` availability depends on Pi's public dynamic provider registration API. Pi 0.84.1 supports it; if a future or older runtime rejects live registration, run `/reload` after saving.
 - Atomic rename prevents partial JSON files but does not coordinate simultaneous writes from multiple Pi processes. Avoid changing providers concurrently in two Pi instances.
